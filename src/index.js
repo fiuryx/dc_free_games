@@ -1,4 +1,4 @@
-import { buscarEpic, buscarGamerPower, claveTitulo, sinDuplicados } from "./fuentes.js";
+import { buscarCheapShark, buscarEpic, buscarGamerPower, claveTitulo, sinDuplicados } from "./fuentes.js";
 import { discord, firmaValida } from "./discord.js";
 
 const DIA = 86400000;
@@ -15,17 +15,15 @@ export function mensaje(j) {
   return {
     embeds: [
       {
-        ...(web && {
-          author: { name: j.tienda, icon_url: `https://www.google.com/s2/favicons?domain=${web}&sz=64` },
-        }),
         title: j.titulo.slice(0, 256),
         url: j.url,
-        description: `Juego gratis disponible${j.fin ? ` hasta el <t:${Math.floor(j.fin / 1000)}:f>` : ""}`,
-        color: 0x00ff00,
+        description: `🎮 Juego gratis${j.tienda ? ` en **${j.tienda}**` : ""}${j.fin ? ` hasta el <t:${Math.floor(j.fin / 1000)}:f>` : ""}`,
+        color: 0x2ecc71,
+        ...(web && { thumbnail: { url: `https://www.google.com/s2/favicons?domain=${web}&sz=128` } }),
         ...(j.imagen && { image: { url: j.imagen } }),
       },
     ],
-    components: [{ type: 1, components: [{ type: 2, style: 5, label: "Reclamar juego", url: j.url }] }],
+    components: [{ type: 1, components: [{ type: 2, style: 5, label: "🎮 Reclamar juego", url: j.url }] }],
   };
 }
 
@@ -57,14 +55,20 @@ async function configurar(env) {
 }
 
 export async function revisar(env, ahora = Date.now()) {
-  const res = { fecha: new Date(ahora).toISOString(), epic: 0, gamerpower: 0, enviados: 0, errores: [] };
+  const res = { fecha: new Date(ahora).toISOString(), epic: 0, gamerpower: 0, cheapshark: 0, enviados: 0, errores: [] };
   try {
-    const [epic, gp] = await Promise.allSettled([buscarEpic(), buscarGamerPower(env.GAMERPOWER_TYPES)]);
-    for (const f of [epic, gp]) if (f.status === "rejected") res.errores.push(String(f.reason?.message ?? f.reason));
+    const [epic, gp, cs] = await Promise.allSettled([
+      buscarEpic(),
+      buscarGamerPower(env.GAMERPOWER_TYPES),
+      buscarCheapShark(),
+    ]);
+    for (const f of [epic, gp, cs]) if (f.status === "rejected") res.errores.push(String(f.reason?.message ?? f.reason));
     const listaEpic = epic.value ?? [];
     const listaGp = gp.value ?? [];
+    const listaCs = cs.value ?? [];
     res.epic = listaEpic.length;
     res.gamerpower = listaGp.length;
+    res.cheapshark = listaCs.length;
 
     if (!env.DISCORD_TOKEN) {
       res.errores.push("Falta el secreto DISCORD_TOKEN");
@@ -80,7 +84,7 @@ export async function revisar(env, ahora = Date.now()) {
     const limite = ahora - Number(env.RESEND_DAYS) * DIA;
     const { results } = await env.DB.prepare("SELECT id, titulo FROM enviados WHERE enviado_en > ?").bind(limite).all();
     const recientes = new Set(results.flatMap((r) => [r.id, claveTitulo(r.titulo)]));
-    const nuevos = sinDuplicados([...listaEpic, ...listaGp])
+    const nuevos = sinDuplicados([...listaEpic, ...listaGp, ...listaCs])
       .filter((j) => !recientes.has(j.id) && !recientes.has(claveTitulo(j.titulo)))
       .slice(0, Number(env.MAX_ALERTS_PER_RUN));
 

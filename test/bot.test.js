@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import worker, { mensaje, revisar } from "../src/index.js";
-import { leerEpic, leerGamerPower, sinDuplicados } from "../src/fuentes.js";
+import { leerCheapShark, leerEpic, leerGamerPower, sinDuplicados } from "../src/fuentes.js";
 
 const AHORA = Date.parse("2026-12-26T20:00:00Z");
 const oferta = (pct, a = "2026-12-26T16:00:00Z", b = "2026-12-27T16:00:00Z") => ({
@@ -76,6 +76,7 @@ test("ciclo completo: configura, publica, no repite, reenvía y responde al coma
   t.after(() => { globalThis.fetch = original; });
   globalThis.fetch = async (url, o = {}) => {
     if (url.includes("epicgames")) return new Response("fallo", { status: 503 });
+    if (url.includes("cheapshark")) return Response.json([]);
     if (url.includes("gamerpower"))
       return Response.json([1, 2, 3].map((id) => ({ id, title: `J${id}`, open_giveaway_url: `https://g/${id}` })));
     if (url.endsWith("/messages")) {
@@ -125,7 +126,15 @@ test("une el mismo juego de Epic y GamerPower, y el aviso lleva tienda, fecha y 
   const r = sinDuplicados([e, ...gp]);
   assert.deepEqual(r.map((j) => j.id), ["Demonic Mahjong", "gp_8"]);
   const m = mensaje(r[1]);
-  assert.equal(m.embeds[0].author.name, "Steam");
+  assert.match(m.embeds[0].description, /en \*\*Steam\*\* hasta/);
+  assert.ok(m.embeds[0].thumbnail.url && !m.embeds[0].footer);
   assert.match(m.embeds[0].description, /<t:1798761540:f>/);
   assert.equal(m.components[0].components[0].url, "https://g/8");
+});
+
+test("CheapShark: solo juegos de pago rebajados a 0", () => {
+  const g = { gameID: "1", dealID: "x%3D", title: "A", storeID: "1", salePrice: "0.00", normalPrice: "9.99" };
+  const r = leerCheapShark([g, { ...g, normalPrice: "0.00" }, { ...g, salePrice: "1.00" }]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].tienda, "Steam");
 });

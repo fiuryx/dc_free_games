@@ -1,6 +1,8 @@
 const EPIC_URL =
   "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=es-ES&country=ES&allowCountries=ES";
 const GAMERPOWER_URL = "https://www.gamerpower.com/api/giveaways";
+const CHEAPSHARK_URL = "https://www.cheapshark.com/api/1.0/deals?upperPrice=0";
+const TIENDA_CHEAPSHARK = { 1: "Steam", 7: "GOG", 25: "Epic Games" };
 
 async function pedirJson(url) {
   const r = await fetch(url, {
@@ -65,6 +67,18 @@ export function leerGamerPower(data, tipos = "") {
     }));
 }
 
+// Solo juegos de pago rebajados a 0; los que siempre son gratis no interesan.
+export const leerCheapShark = (data) =>
+  (Array.isArray(data) ? data : [])
+    .filter((g) => Number(g.salePrice) === 0 && Number(g.normalPrice) > 0)
+    .map((g) => ({
+      id: `cs_${g.gameID}`,
+      titulo: g.title,
+      url: `https://www.cheapshark.com/redirect?dealID=${g.dealID}`,
+      imagen: g.thumb,
+      tienda: TIENDA_CHEAPSHARK[g.storeID],
+    }));
+
 function tiendaDe(texto) {
   if (/epic games/i.test(texto)) return "Epic Games";
   if (/steam/i.test(texto)) return "Steam";
@@ -89,4 +103,5 @@ export function sinDuplicados(juegos) {
 }
 
 export const buscarEpic = async () => leerEpic(await pedirJson(EPIC_URL));
+export const buscarCheapShark = async () => leerCheapShark(await pedirJson(CHEAPSHARK_URL));
 export const buscarGamerPower = async (tipos) => leerGamerPower(await pedirJson(GAMERPOWER_URL), tipos);
