@@ -1,4 +1,4 @@
-import { buscarCheapShark, buscarEpic, buscarGamerPower, claveTitulo, sinDuplicados } from "./fuentes.js";
+import { buscarEpic, buscarGamerPower, claveTitulo, sinDuplicados } from "./fuentes.js";
 import { discord, firmaValida } from "./discord.js";
 
 const DIA = 86400000;
@@ -55,20 +55,17 @@ async function configurar(env) {
 }
 
 export async function revisar(env, ahora = Date.now()) {
-  const res = { fecha: new Date(ahora).toISOString(), epic: 0, gamerpower: 0, cheapshark: 0, enviados: 0, errores: [] };
+  const res = { fecha: new Date(ahora).toISOString(), epic: 0, gamerpower: 0, enviados: 0, errores: [] };
   try {
-    const [epic, gp, cs] = await Promise.allSettled([
+    const [epic, gp] = await Promise.allSettled([
       buscarEpic(),
       buscarGamerPower(env.GAMERPOWER_TYPES),
-      buscarCheapShark(),
     ]);
-    for (const f of [epic, gp, cs]) if (f.status === "rejected") res.errores.push(String(f.reason?.message ?? f.reason));
+    for (const f of [epic, gp]) if (f.status === "rejected") res.errores.push(String(f.reason?.message ?? f.reason));
     const listaEpic = epic.value ?? [];
     const listaGp = gp.value ?? [];
-    const listaCs = cs.value ?? [];
     res.epic = listaEpic.length;
     res.gamerpower = listaGp.length;
-    res.cheapshark = listaCs.length;
 
     if (!env.DISCORD_TOKEN) {
       res.errores.push("Falta el secreto DISCORD_TOKEN");
@@ -84,7 +81,7 @@ export async function revisar(env, ahora = Date.now()) {
     const limite = ahora - Number(env.RESEND_DAYS) * DIA;
     const { results } = await env.DB.prepare("SELECT id, titulo FROM enviados WHERE enviado_en > ?").bind(limite).all();
     const recientes = new Set(results.flatMap((r) => [r.id, claveTitulo(r.titulo)]));
-    const nuevos = sinDuplicados([...listaEpic, ...listaGp, ...listaCs])
+    const nuevos = sinDuplicados([...listaEpic, ...listaGp])
       .filter((j) => !recientes.has(j.id) && !recientes.has(claveTitulo(j.titulo)))
       .slice(0, Number(env.MAX_ALERTS_PER_RUN));
 
