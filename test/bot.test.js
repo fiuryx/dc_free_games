@@ -125,8 +125,11 @@ test("une el mismo juego de Epic y GamerPower, y el aviso lleva tienda, fecha y 
   const r = sinDuplicados([e, ...gp]);
   assert.deepEqual(r.map((j) => j.id), ["Demonic Mahjong", "gp_8"]);
   const m = mensaje(r[1]);
-  assert.match(m.embeds[0].description, /en \*\*Steam\*\* hasta/);
-  assert.ok(m.embeds[0].thumbnail.url && !m.embeds[0].footer);
-  assert.match(m.embeds[0].description, /<t:1798761540:f>/);
+  assert.equal(m.embeds[0].description, "🎮 Juego gratis en **Steam**");
+  assert.equal(mensaje({ ...r[1], descripcion: "Un juego" }).embeds[0].description, "Un juego");
+  assert.equal(m.embeds[0].fields[0].value, "PC, Steam");
+  assert.ok(m.embeds[0].thumbnail.url);
+  assert.equal(m.embeds[0].footer.text, "Fuente: GamerPower");
+  assert.match(m.embeds[0].fields[1].value, /<t:1798761540:f>/);
   assert.equal(m.components[0].components[0].url, "https://g/8");
 });

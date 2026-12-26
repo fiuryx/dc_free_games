@@ -42,6 +42,9 @@ export function leerEpic(data, ahora = Date.now()) {
         ? `https://store.epicgames.com/es-ES/p/${slug}`
         : "https://store.epicgames.com/es-ES/free-games",
       tienda: "Epic Games",
+      descripcion: item.description,
+      plataforma: "PC, Epic Games Store",
+      fuente: "Epic Games",
       fin: Date.parse(gratis.endDate),
       imagen: (imagenes.find((i) => i.type === "OfferImageWide") ?? imagenes[0])?.url,
     });
@@ -59,6 +62,9 @@ export function leerGamerPower(data, tipos = "") {
       titulo: g.title,
       url: g.open_giveaway_url,
       imagen: g.image,
+      descripcion: g.description,
+      plataforma: g.platforms,
+      fuente: "GamerPower",
       tienda: tiendaDe(`${g.platforms ?? ""} ${g.title}`),
       // Formato "2026-12-31 23:59:00", o "N/A" si no caduca.
       fin: Date.parse(String(g.end_date).replace(" ", "T") + "Z") || undefined,

@@ -12,12 +12,25 @@ const WEB_TIENDA = {
 
 export function mensaje(j) {
   const web = WEB_TIENDA[j.tienda];
+  const descripcion = j.descripcion?.trim();
   return {
     embeds: [
       {
         title: j.titulo.slice(0, 256),
         url: j.url,
-        description: `🎮 Juego gratis${j.tienda ? ` en **${j.tienda}**` : ""}${j.fin ? ` hasta el <t:${Math.floor(j.fin / 1000)}:f>` : ""}`,
+        // Epic repite a veces el título como descripción.
+        description:
+          descripcion && descripcion !== j.titulo
+            ? descripcion.slice(0, 1000)
+            : `🎮 Juego gratis${j.tienda ? ` en **${j.tienda}**` : ""}`,
+        fields: [
+          ...(j.plataforma ? [{ name: "🛒 Plataforma", value: j.plataforma.slice(0, 1024) }] : []),
+          {
+            name: "📅 Disponibilidad",
+            value: j.fin ? `Hasta el <t:${Math.floor(j.fin / 1000)}:f>` : "Sin fecha límite indicada",
+          },
+        ],
+        footer: { text: `Fuente: ${j.fuente}` },
         color: 0x2ecc71,
         ...(web && { thumbnail: { url: `https://www.google.com/s2/favicons?domain=${web}&sz=128` } }),
         ...(j.imagen && { image: { url: j.imagen } }),
