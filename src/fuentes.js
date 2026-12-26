@@ -52,10 +52,14 @@ export function leerEpic(data, ahora = Date.now()) {
   return juegos;
 }
 
+// Un playtest puede venir etiquetado como "Game", así que también se mira el título.
+const esBeta = (g) => /beta|early access/i.test(g.type) || /\b(beta|play[\s-]?test)\b/i.test(g.title);
+
 export function leerGamerPower(data, tipos = "") {
   const permitidos = tipos.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
   // Sin sorteos activos la API devuelve un objeto en lugar de una lista.
   return (Array.isArray(data) ? data : [])
+    .filter((g) => !esBeta(g))
     .filter((g) => !permitidos.length || permitidos.includes(String(g.type).toLowerCase()))
     .map((g) => ({
       id: `gp_${g.id}`,

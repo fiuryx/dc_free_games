@@ -160,3 +160,15 @@ test("un aviso rechazado por Discord no bloquea los demás, y a GamerPower solo 
   assert.deepEqual(publicados, ["J2", "J3"]);
   assert.equal(r.errores.length, 1);
 });
+
+test("GamerPower: descarta betas y playtests, conserva juegos, DLC y botín", () => {
+  const d = [
+    ["Eldritch Escape Playtest Steam Key Giveaway", "Game"],
+    ["Algo Closed Beta Key Giveaway", "Game"],
+    ["Otro Key Giveaway", "Early Access"],
+    ["Alphabeta Quest (Steam) Giveaway", "Game"],
+    ["Pack de skins Giveaway", "DLC"],
+    ["Botín Giveaway", "Loot"],
+  ].map(([title, type], id) => ({ id, title, type }));
+  assert.deepEqual(leerGamerPower(d).map((j) => j.id), ["gp_3", "gp_4", "gp_5"]);
+});

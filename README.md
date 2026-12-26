@@ -6,6 +6,7 @@ Bot de Discord que avisa de **juegos, DLC y botín gratis** en Steam, Epic Games
 
 - Cada hora consulta Epic Games y GamerPower.
 - Publica cada juego nuevo en el canal con su descripción, plataforma, fecha límite, imagen, logo de la tienda, fuente y botón para reclamarlo.
+- Descarta betas y playtests.
 - Une el mismo juego si aparece en varias fuentes.
 - No repite un juego hasta pasados `RESEND_DAYS` días.
 - `/freegames` muestra cuántos juegos hay registrados y los 5 últimos (solo lo ve quien lo pide).
