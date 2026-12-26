@@ -36,7 +36,7 @@ export function mensaje(j) {
         ...(j.imagen && { image: { url: j.imagen } }),
       },
     ],
-    components: [{ type: 1, components: [{ type: 2, style: 5, label: "🎮 Reclamar juego", url: j.url }] }],
+    components: [{ type: 1, components: [{ type: 2, style: 5, label: /^game$/i.test(j.tipo ?? "game") ? "🎮 Reclamar juego" : "🎁 Reclamar contenido", url: j.url }] }],
   };
 }
 

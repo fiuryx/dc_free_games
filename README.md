@@ -1,6 +1,6 @@
 # dc_free_games
 
-Bot de Discord que avisa de **juegos gratis** en Steam, Epic Games, GOG, Prime Gaming y otras tiendas. Funciona en Cloudflare Workers, sin servidor.
+Bot de Discord que avisa de **juegos, DLC y botín gratis** en Steam, Epic Games, GOG, Prime Gaming y otras tiendas. Funciona en Cloudflare Workers, sin servidor.
 
 ## Qué hace
 

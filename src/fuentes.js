@@ -60,6 +60,7 @@ export function leerGamerPower(data, tipos = "") {
     .map((g) => ({
       id: `gp_${g.id}`,
       titulo: g.title,
+      tipo: g.type,
       url: g.open_giveaway_url,
       imagen: g.image,
       descripcion: g.description,

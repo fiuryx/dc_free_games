@@ -132,6 +132,8 @@ test("une el mismo juego de Epic y GamerPower, y el aviso lleva tienda, fecha y 
   assert.equal(m.embeds[0].footer.text, "Fuente: GamerPower");
   assert.match(m.embeds[0].fields[1].value, /<t:1798761540:f>/);
   assert.equal(m.components[0].components[0].url, "https://g/8");
+  assert.match(m.components[0].components[0].label, /juego/);
+  assert.match(mensaje({ ...r[1], tipo: "DLC" }).components[0].components[0].label, /contenido/);
 });
 
 test("un aviso rechazado por Discord no bloquea los demás, y a GamerPower solo se le piden juegos", async (t) => {

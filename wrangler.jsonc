@@ -14,7 +14,7 @@
     "PUBLIC_URL": "https://dc-free-games.fiury-es.workers.dev",
     "RESEND_DAYS": "30",
     "MAX_ALERTS_PER_RUN": "10",
-    "GAMERPOWER_TYPES": "Game"
+    "GAMERPOWER_TYPES": ""
   },
   "observability": { "enabled": true, "traces": { "enabled": true } }
 }
