@@ -1,24 +1,35 @@
 # dc_free_games
 
-Bot de Discord que notifica **juegos gratis** en Steam, Epic Games, GOG y Prime Gaming.
+Bot de Discord que avisa de **juegos gratis** en Steam, Epic Games, GOG, Prime Gaming y otras tiendas. Funciona en Cloudflare Workers, sin servidor.
 
-## Características
+## Qué hace
 
-- Detección automática de juegos gratis
-- Verificación triple: CheapShark, Epic y GamerPower
-- Logs automáticos
-- Anti-spam y cooldown de comandos
-- Botón para reclamar juego
-- Logos de tiendas
-- Base de datos local con fecha de última notificación → permite volver a notificar si un juego se repite después de X días
+- Cada hora consulta Epic Games y GamerPower.
+- Publica cada juego nuevo en el canal con su tienda, fecha límite, imagen y botón para reclamarlo.
+- Une el mismo juego si aparece en las dos fuentes.
+- No repite un juego hasta pasados `RESEND_DAYS` días.
+- `/freegames` muestra cuántos juegos hay registrados y los 5 últimos (solo lo ve quien lo pide).
 
-## Comandos
+## Configuración
 
-- `!freegames` → Muestra los últimos 5 juegos gratis
+Las opciones están en `vars`, dentro de `wrangler.jsonc`:
 
-## Deploy en Railway
+| Variable | Uso |
+| --- | --- |
+| `DISCORD_CHANNEL_ID` | Canal donde se publican los avisos |
+| `PUBLIC_URL` | Dirección pública del Worker |
+| `RESEND_DAYS` | Días antes de volver a avisar de un juego |
+| `MAX_ALERTS_PER_RUN` | Máximo de avisos por revisión |
+| `GAMERPOWER_TYPES` | Tipos de GamerPower separados por comas (`Game,DLC`); vacío = todos |
 
-1. Conecta tu repo `dc_free_games` en Railway.
-2. Añade variable de entorno: `DISCORD_TOKEN`.
-3. Opcional: `CHECK_INTERVAL` (segundos entre búsquedas) y `RESEND_DAYS` (días para volver a notificar un juego repetido).
-4. Railway ejecutará automáticamente `python bot/main.py`.
+`DISCORD_TOKEN` es un **secreto**: se guarda en Cloudflare (Worker → Settings → Variables and Secrets), nunca en el repo. Con el token puesto, el bot registra `/freegames` por sí solo en la siguiente revisión.
+
+## Desarrollo
+
+```sh
+npm install
+npm test
+npx wrangler deploy
+```
+
+Para una instalación desde cero, crea la base de datos con `npx wrangler d1 create dc-free-games`, pon su id en `wrangler.jsonc` y ejecuta `npx wrangler d1 execute dc-free-games --remote --file schema.sql`.

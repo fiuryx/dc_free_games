@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dc-free-games",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["7 * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dc-free-games", "database_id": "3d07904c-b17c-4789-955b-b7b4b1901aef" }
+  ],
+  "vars": {
+    "DISCORD_CHANNEL_ID": "1483044991512346744",
+    "PUBLIC_URL": "https://dc-free-games.fiury-es.workers.dev",
+    "RESEND_DAYS": "30",
+    "MAX_ALERTS_PER_RUN": "10",
+    "GAMERPOWER_TYPES": "Game"
+  },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
