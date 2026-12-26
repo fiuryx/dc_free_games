@@ -95,4 +95,9 @@ export function sinDuplicados(juegos) {
 }
 
 export const buscarEpic = async () => leerEpic(await pedirJson(EPIC_URL));
-export const buscarGamerPower = async (tipos) => leerGamerPower(await pedirJson(GAMERPOWER_URL), tipos);
+
+export async function buscarGamerPower(tipos = "") {
+  // La API admite un solo tipo; con varios se descarga todo y se filtra aquí.
+  const filtro = /^\w+$/.test(tipos) ? `?type=${tipos.toLowerCase()}` : "";
+  return leerGamerPower(await pedirJson(GAMERPOWER_URL + filtro), tipos);
+}

@@ -133,3 +133,28 @@ test("une el mismo juego de Epic y GamerPower, y el aviso lleva tienda, fecha y 
   assert.match(m.embeds[0].fields[1].value, /<t:1798761540:f>/);
   assert.equal(m.components[0].components[0].url, "https://g/8");
 });
+
+test("un aviso rechazado por Discord no bloquea los demás, y a GamerPower solo se le piden juegos", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const publicados = [];
+  globalThis.fetch = async (url, o = {}) => {
+    if (url.includes("epicgames")) return Response.json({});
+    if (url.includes("gamerpower")) {
+      assert.ok(url.endsWith("/giveaways?type=game"));
+      return Response.json([1, 2, 3].map((id) => ({ id, title: `J${id}`, type: "Game", open_giveaway_url: `https://g/${id}` })));
+    }
+    if (url.endsWith("/messages")) {
+      const { title } = JSON.parse(o.body).embeds[0];
+      if (title === "J1") return new Response("mal", { status: 400 });
+      publicados.push(title);
+    }
+    return Response.json({ id: "9", verify_key: "00" });
+  };
+  const r = await revisar({
+    DB: base(), DISCORD_TOKEN: "x", DISCORD_CHANNEL_ID: "1", PUBLIC_URL: "https://w.test",
+    RESEND_DAYS: "30", MAX_ALERTS_PER_RUN: "10", GAMERPOWER_TYPES: "Game",
+  }, AHORA);
+  assert.deepEqual(publicados, ["J2", "J3"]);
+  assert.equal(r.errores.length, 1);
+});

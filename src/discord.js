@@ -20,7 +20,10 @@ export async function discord(env, metodo, ruta, cuerpo) {
       }
       throw new Error(`Discord pide esperar ${espera} s`);
     }
-    if (!r.ok) throw new Error(`Discord ${metodo} ${ruta}: ${r.status} ${(await r.text()).slice(0, 300)}`);
+    if (!r.ok) {
+      const detalle = (await r.text()).slice(0, 300);
+      throw Object.assign(new Error(`Discord ${metodo} ${ruta}: ${r.status} ${detalle}`), { status: r.status });
+    }
     return r.status === 204 ? null : r.json();
   }
 }

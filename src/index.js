@@ -95,11 +95,20 @@ export async function revisar(env, ahora = Date.now()) {
     const { results } = await env.DB.prepare("SELECT id, titulo FROM enviados WHERE enviado_en > ?").bind(limite).all();
     const recientes = new Set(results.flatMap((r) => [r.id, claveTitulo(r.titulo)]));
     const nuevos = sinDuplicados([...listaEpic, ...listaGp])
-      .filter((j) => !recientes.has(j.id) && !recientes.has(claveTitulo(j.titulo)))
-      .slice(0, Number(env.MAX_ALERTS_PER_RUN));
+      .filter((j) => !recientes.has(j.id) && !recientes.has(claveTitulo(j.titulo)));
 
+    let rechazados = 0;
     for (const j of nuevos) {
-      await discord(env, "POST", `/channels/${env.DISCORD_CHANNEL_ID}/messages`, mensaje(j));
+      if (res.enviados >= Number(env.MAX_ALERTS_PER_RUN) || rechazados >= 10) break;
+      try {
+        await discord(env, "POST", `/channels/${env.DISCORD_CHANNEL_ID}/messages`, mensaje(j));
+      } catch (e) {
+        // 400 = Discord rechaza ese aviso concreto: se salta para no bloquear los demás.
+        if (e.status !== 400) throw e;
+        rechazados++;
+        res.errores.push(`${j.titulo}: ${e.message}`);
+        continue;
+      }
       await env.DB.prepare("INSERT OR REPLACE INTO enviados (id, titulo, url, enviado_en) VALUES (?, ?, ?, ?)")
         .bind(j.id, j.titulo, j.url, ahora)
         .run();
